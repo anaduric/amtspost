@@ -19,8 +19,8 @@ fun App() {
         navController = navController,
         startDestination = Login
     ) {
-        composable<Login> { LoginScreen() }
-        composable<Home> { HomeScreen() }
+        composable<Login> { LoginScreen(navController) }
+        composable<Home> { HomeScreen(navController) }
         composable<Scan> { ScanScreen() }
         composable<Analysis> { AnalysisScreen() }
         composable<Detail> { DetailScreen() }
