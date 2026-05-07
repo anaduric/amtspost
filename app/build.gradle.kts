@@ -58,6 +58,11 @@ dependencies {
 
     //noinspection UseTomlInstead
     implementation(platform("com.google.firebase:firebase-bom:34.12.0"))
+    //noinspection UseTomlInstead
+    implementation("com.google.firebase:firebase-firestore")
+    implementation(libs.androidx.navigation.compose)
+    //noinspection UseTomlInstead
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
