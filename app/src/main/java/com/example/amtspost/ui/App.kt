@@ -21,8 +21,8 @@ fun App() {
     ) {
         composable<Login> { LoginScreen(navController) }
         composable<Home> { HomeScreen(navController) }
-        composable<Scan> { ScanScreen() }
-        composable<Analysis> { AnalysisScreen() }
+        composable<Scan> { ScanScreen(navController) }
+        composable<Analysis> { AnalysisScreen(navController) }
         composable<Detail> { DetailScreen() }
         composable<Settings> { SettingsScreen() }
     }

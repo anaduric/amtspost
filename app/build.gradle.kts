@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     kotlin("plugin.serialization") version "2.3.0"
     id("com.google.gms.google-services")
+}
+
+val localProperties = Properties()
+val localPropertiesFile: File = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
 }
 
 android {
@@ -21,6 +29,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "OPENAI_API_KEY", "\"${localProperties["OPENAI_API_KEY"]}\"")
     }
 
     buildTypes {
@@ -38,6 +47,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -57,12 +67,19 @@ dependencies {
     implementation(libs.androidx.compose.runtime)
 
     //noinspection UseTomlInstead
-    implementation(platform("com.google.firebase:firebase-bom:34.12.0"))
+    implementation(platform("com.google.firebase:firebase-bom:34.13.0"))
     //noinspection UseTomlInstead
     implementation("com.google.firebase:firebase-firestore")
     implementation(libs.androidx.navigation.compose)
     //noinspection UseTomlInstead
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+
+    //noinspection UseTomlInstead
+    implementation("io.ktor:ktor-client-android:3.5.0")
+    //noinspection UseTomlInstead
+    implementation("io.ktor:ktor-client-content-negotiation:3.5.0")
+    //noinspection UseTomlInstead
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.5.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
