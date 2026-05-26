@@ -1,209 +1,332 @@
 package com.example.amtspost.ui.login
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import android.util.Patterns
+import androidx.compose.animation.*
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.amtspost.R
 import com.example.amtspost.data.user.User
 import com.example.amtspost.ui.Home
+import com.example.amtspost.ui.components.BaseButton
+import com.example.amtspost.ui.components.BaseDivider
+import com.example.amtspost.ui.components.BaseErrorBox
+import com.example.amtspost.ui.components.BaseLanguageSelector
+import com.example.amtspost.ui.components.BaseTextButton
+import com.example.amtspost.ui.components.BaseTextField
+import com.example.amtspost.ui.components.BaseTitle
+import com.example.amtspost.ui.theme.Accent
+import com.example.amtspost.ui.theme.AccentLight
+import com.example.amtspost.ui.theme.BlobBlue
+import com.example.amtspost.ui.theme.BlobMint
+import com.example.amtspost.ui.theme.BlobPeach
+import com.example.amtspost.ui.theme.BorderLight
+import com.example.amtspost.ui.theme.CardBg
+import com.example.amtspost.ui.theme.PageBg1
+import com.example.amtspost.ui.theme.PageBg2
+import com.example.amtspost.ui.theme.PageBg3
+import com.example.amtspost.ui.theme.TextMuted
+import com.example.amtspost.ui.theme.TextPrimary
+import com.example.amtspost.ui.theme.TextSecond
 
 enum class AuthMode { LOGIN, REGISTER }
-enum class Language(val label: String) { DE("Deutsch"), EN("English") }
+enum class Language(val label: String, val flag: String) {
+    DE("Deutsch", "🇦🇹"),
+    EN("English", "🇬🇧")
+}
 
 @Composable
 fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewModel()) {
     var authMode by remember { mutableStateOf(AuthMode.LOGIN) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
     var selectedLanguage by remember { mutableStateOf(Language.DE) }
     var error by remember { mutableStateOf<String?>(null) }
+
     val loginSuccess by viewModel.success.collectAsState()
     val loginError by viewModel.error.collectAsState()
 
-    LaunchedEffect(loginSuccess) {
-        if (loginSuccess) navController.navigate(Home)
-    }
+    LaunchedEffect(loginSuccess) { if (loginSuccess) navController.navigate(Home) }
+    LaunchedEffect(loginError) { if (loginError) error = "Falsche Zugangsdaten" }
 
-    LaunchedEffect(loginError) {
-        if (loginError) error = "Falsche Zugangsdaten"
-    }
-
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(PageBg1, PageBg2, PageBg3),
+                    start = Offset(0f, 0f),
+                    end = Offset(1200f, 2200f)
+                )
+            )
     ) {
-        Text(
-            text = "Amtspost",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold
-        )
+        Box(
+            modifier = Modifier
+                .size(380.dp)
+                .offset((-90).dp, (-70).dp)
+                .blur(100.dp)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(BlobBlue.copy(alpha = 0.55f), CircleShape)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(280.dp)
+                .align(Alignment.TopEnd)
+                .offset(70.dp, 110.dp)
+                .blur(85.dp)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(BlobPeach.copy(alpha = 0.5f), CircleShape)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(240.dp)
+                .align(Alignment.BottomEnd)
+                .offset(60.dp, 80.dp)
+                .blur(75.dp)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(BlobMint.copy(alpha = 0.45f), CircleShape)
+            )
+        }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .systemBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.height(64.dp))
 
-        Text(
-            text = if (authMode == AuthMode.LOGIN) "Willkommen zurück" else "Konto erstellen",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        AnimatedContent(
-            targetState = authMode,
-            transitionSpec = {
-                if (targetState == AuthMode.REGISTER) {
-                    slideInHorizontally { it } + fadeIn() togetherWith
-                            slideOutHorizontally { -it } + fadeOut()
-                } else {
-                    slideInHorizontally { -it } + fadeIn() togetherWith
-                            slideOutHorizontally { it } + fadeOut()
-                }
-            },
-            label = "auth_animation"
-        ) { mode ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    label = { Text("E-Mail") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = { Text("Passwort") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-
-                if (mode == AuthMode.REGISTER) {
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    OutlinedTextField(
-                        value = confirmPassword,
-                        onValueChange = { confirmPassword = it },
-                        label = { Text("Passwort bestätigen") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                BaseDivider()
+                Spacer(Modifier.width(12.dp))
+                Box(
+                    modifier = Modifier
+                        .background(AccentLight, RoundedCornerShape(100.dp))
+                        .border(1.dp, Accent.copy(alpha = 0.3f), RoundedCornerShape(100.dp))
+                        .padding(horizontal = 14.dp, vertical = 5.dp)
+                ) {
                     Text(
-                        text = "Sprache / Language",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        "ÖSTERREICH",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Accent,
+                        letterSpacing = 2.sp
                     )
+                }
+                Spacer(Modifier.width(12.dp))
+                BaseDivider()
+            }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(24.dp))
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Language.entries.forEach { lang ->
-                            FilterChip(
-                                selected = selectedLanguage == lang,
-                                onClick = { selectedLanguage = lang },
-                                label = { Text(lang.label) }
+            Image(
+                painter = painterResource(id = R.drawable.amtspost),
+                contentDescription = "Amtspost Logo",
+                modifier = Modifier.size(96.dp)
+            )
+
+            Spacer(Modifier.height(22.dp))
+
+            BaseTitle()
+
+            Spacer(Modifier.height(6.dp))
+
+            AnimatedContent(
+                targetState = authMode,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "subtitle"
+            ) { mode ->
+                Text(
+                    text = if (mode == AuthMode.LOGIN) "Willkommen zurück" else "Neues Konto erstellen",
+                    color = TextSecond,
+                    fontSize = 16.sp,
+                    letterSpacing = (-0.2).sp
+                )
+            }
+
+            Spacer(Modifier.height(36.dp))
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 52.dp,
+                        shape = RoundedCornerShape(28.dp),
+                        spotColor = TextPrimary.copy(alpha = 0.13f),
+                        ambientColor = Color(0xFF3366FF).copy(alpha = 0.05f)
+                    )
+                    .animateContentSize(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy)),
+                shape = RoundedCornerShape(28.dp),
+                color = CardBg
+            ) {
+                Column(
+                    modifier = Modifier.padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    AnimatedContent(
+                        targetState = authMode,
+                        transitionSpec = {
+                            (fadeIn() + slideInHorizontally { it / 5 })
+                                .togetherWith(fadeOut() + slideOutHorizontally { -it / 5 })
+                        },
+                        label = "auth_form"
+                    ) { mode ->
+                        Column {
+                            BaseTextField(
+                                value = email,
+                                onValueChange = { email = it },
+                                label = "E-Mail Adresse"
                             )
+                            Spacer(Modifier.height(16.dp))
+                            BaseTextField(
+                                value = password,
+                                onValueChange = { password = it },
+                                label = "Passwort",
+                                isPassword = true
+                            )
+                            if (mode == AuthMode.REGISTER) {
+                                Spacer(Modifier.height(24.dp))
+                                BaseLanguageSelector(selectedLanguage) { selectedLanguage = it }
+                            }
                         }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                    if (error != null) {
+                        Spacer(Modifier.height(20.dp))
+                        BaseErrorBox(error!!)
+                    }
 
-                error?.let {
-                    Text(text = it, color = Color.Red, style = MaterialTheme.typography.bodySmall)
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
+                    Spacer(Modifier.height(28.dp))
 
-                Button(
-                    onClick = {
-                        if (mode == AuthMode.LOGIN) {
-                            if (email.isBlank() || password.isBlank()) {
-                                error = "Bitte alle Felder ausfüllen"
-                            } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                                error = "Bitte eine gültige E-Mail eingeben"
+                    BaseButton(
+                        text = if (authMode == AuthMode.LOGIN) "Anmelden" else "Registrieren",
+                        onClick = {
+                            if (authMode == AuthMode.LOGIN) {
+                                if (email.isBlank() || password.isBlank()) {
+                                    error = "Bitte alle Felder ausfüllen"
+                                } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                                    error = "Bitte eine gültige E-Mail eingeben"
+                                } else {
+                                    viewModel.login(email, password)
+                                }
                             } else {
-                                viewModel.login(email, password)
-                            }
-                        } else {
-                            if (password != confirmPassword) {
-                                error = "Passwörter stimmen nicht überein"
-                            } else if (email.isBlank() || password.isBlank()) {
-                                error = "Bitte alle Felder ausfüllen"
-                            } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                                error = "Bitte eine gültige E-Mail eingeben"
-                            } else {
-                                viewModel.register(
-                                    User(
-                                        email = email,
-                                        password = password,
-                                        language = selectedLanguage.name
+                                if (email.isBlank() || password.isBlank()) {
+                                    error = "Bitte alle Felder ausfüllen"
+                                } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                                    error = "Bitte eine gültige E-Mail eingeben"
+                                } else {
+                                    viewModel.register(
+                                        User(
+                                            email = email,
+                                            password = password,
+                                            language = selectedLanguage.name
+                                        )
                                     )
-                                )
+                                }
                             }
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(if (mode == AuthMode.LOGIN) "Anmelden" else "Registrieren")
-                }
+                    )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(Modifier.height(24.dp))
 
-                TextButton(onClick = {
-                    error = null
-                    authMode = if (mode == AuthMode.LOGIN) AuthMode.REGISTER else AuthMode.LOGIN
-                }) {
-                    Text(
-                        if (mode == AuthMode.LOGIN)
-                            "Noch kein Konto? Registrieren"
-                        else
-                            "Schon ein Konto? Anmelden"
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(1.dp)
+                                .background(BorderLight)
+                        )
+                        Text("  oder  ", color = TextMuted, fontSize = 12.sp)
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(1.dp)
+                                .background(BorderLight)
+                        )
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+
+                    BaseTextButton(
+                        text = if (authMode == AuthMode.LOGIN) "Neu hier?  Konto erstellen →" else "Bereits dabei?  Anmelden →",
+                        onClick = {
+                            error = null
+                            authMode =
+                                if (authMode == AuthMode.LOGIN) AuthMode.REGISTER else AuthMode.LOGIN
+                        }
                     )
                 }
             }
+
+            Spacer(Modifier.height(32.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier
+                        .size(5.dp)
+                        .background(Accent.copy(alpha = 0.35f), CircleShape)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "256-bit Ende-zu-Ende verschlüsselt",
+                    color = TextMuted,
+                    fontSize = 12.sp,
+                    letterSpacing = 0.2.sp
+                )
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier
+                        .size(5.dp)
+                        .background(Accent.copy(alpha = 0.35f), CircleShape)
+                )
+            }
+
+            Spacer(Modifier.height(40.dp))
         }
     }
 }
