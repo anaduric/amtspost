@@ -1,4 +1,4 @@
-package com.example.amtspost.data.user
+package com.example.amtspost.data.remote
 
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.dataObjects

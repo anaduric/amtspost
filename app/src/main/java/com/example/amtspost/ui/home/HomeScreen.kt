@@ -24,6 +24,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,13 +37,8 @@ import com.example.amtspost.ui.Settings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController) {
-
-    val testBriefe = listOf(
-        Brief(1, "Steuerbescheid 2024", "01.05.2025", "31.05.2025"),
-        Brief(2, "Meldezettel Bestätigung", "03.05.2025", null),
-        Brief(3, "WK Beitrag", "05.05.2025", "15.05.2025")
-    )
+fun HomeScreen(navController: NavController, viewModel: HomeViewModel) {
+    val letters by viewModel.letters.collectAsState()
 
     Scaffold(
         topBar = {
@@ -61,8 +58,11 @@ fun HomeScreen(navController: NavController) {
         }
     ) { padding ->
         LazyColumn(contentPadding = padding) {
-            items(testBriefe) { brief ->
-                BriefCard(brief = brief, onClick = { navController.navigate(Detail) })
+            items(letters) { letter ->
+                BriefCard(
+                    brief = Brief(letter.id.value, letter.title, letter.date.toString(), null),
+                    onClick = { navController.navigate(Detail(letter.id.value)) }
+                )
             }
         }
     }

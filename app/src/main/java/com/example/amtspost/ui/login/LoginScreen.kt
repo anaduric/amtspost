@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.amtspost.R
-import com.example.amtspost.data.user.User
+import com.example.amtspost.data.remote.User
 import com.example.amtspost.ui.Home
 import com.example.amtspost.ui.components.BaseButton
 import com.example.amtspost.ui.components.BaseDivider

@@ -22,15 +22,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.amtspost.data.Repository
 import com.example.amtspost.data.openai.AnalysisResult
+import com.example.amtspost.ui.Home
 import com.example.amtspost.ui.components.BaseButton
-import com.example.amtspost.ui.theme.Accent
 import com.example.amtspost.ui.theme.BorderLight
 import com.example.amtspost.ui.theme.SubtleGray
 import com.example.amtspost.ui.theme.TextPrimary
@@ -39,6 +41,8 @@ import com.example.amtspost.ui.theme.TextSecond
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnalysisScreen(navController: NavController) {
+    val scope = rememberCoroutineScope()
+
     val rawResult = AnalysisResult.result ?: "Kein Ergebnis gefunden."
 
     val erklarung = extractSection(rawResult, "1.")
@@ -97,7 +101,19 @@ fun AnalysisScreen(navController: NavController) {
             Spacer(Modifier.height(32.dp))
 
             BaseButton(text = "Brief speichern") {
-                // Firestore kommt später
+                Repository.query {
+                    Repository.saveLetter(
+                        title = "Amtsschreiben vom ${java.time.LocalDate.now()}",
+                        explanation = erklarung,
+                        deadlines = fristen.lines().filter { it.isNotBlank() },
+                        todos = todos.lines().filter { it.isNotBlank() }
+                    )
+                }
+                navController.navigate(Home) {
+                    popUpTo(Home) {
+                        inclusive = true
+                    }
+                }
             }
 
             Spacer(Modifier.height(16.dp))

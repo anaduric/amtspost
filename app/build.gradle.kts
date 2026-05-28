@@ -75,11 +75,27 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
 
     //noinspection UseTomlInstead
-    implementation("io.ktor:ktor-client-android:3.5.0")
+    implementation(platform("io.ktor:ktor-bom:3.5.0"))
     //noinspection UseTomlInstead
-    implementation("io.ktor:ktor-client-content-negotiation:3.5.0")
+    implementation("io.ktor:ktor-client-android")
     //noinspection UseTomlInstead
-    implementation("io.ktor:ktor-serialization-kotlinx-json:3.5.0")
+    implementation("io.ktor:ktor-client-content-negotiation")
+    //noinspection UseTomlInstead
+    implementation("io.ktor:ktor-serialization-kotlinx-json")
+
+    //noinspection UseTomlInstead
+    implementation(platform("org.jetbrains.exposed:exposed-bom:1.3.0"))
+    //noinspection UseTomlInstead
+    implementation("org.jetbrains.exposed:exposed-core")
+    //noinspection UseTomlInstead
+    implementation("org.jetbrains.exposed:exposed-jdbc")
+    //noinspection UseTomlInstead
+    implementation("org.jetbrains.exposed:exposed-dao")
+    //noinspection UseTomlInstead
+    implementation("org.jetbrains.exposed:exposed-kotlin-datetime")
+
+    //noinspection UseTomlInstead
+    implementation("com.h2database:h2:2.4.240")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

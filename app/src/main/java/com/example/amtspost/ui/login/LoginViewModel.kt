@@ -3,7 +3,7 @@ package com.example.amtspost.ui.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.amtspost.data.Repository
-import com.example.amtspost.data.user.User
+import com.example.amtspost.data.remote.User
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 
