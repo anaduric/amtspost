@@ -2,14 +2,15 @@ package com.example.amtspost.data.openai
 
 import android.graphics.Bitmap
 import android.util.Base64
+import android.util.Log
 import com.example.amtspost.BuildConfig
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.engine.android.Android
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
@@ -32,38 +33,41 @@ class OpenAIService {
             else -> "Antworte auf Deutsch."
         }
 
-        val request = OpenAIRequest(
-            messages = listOf(
-                Message(
-                    role = "user",
-                    content = listOf(
-                        Content(
-                            type = "text",
-                            text = """
-                                Du bist ein Experte für österreichische Behördenbriefe.
-                                Analysiere diesen Brief und gib mir:
-                                1. Eine einfache Erklärung was dieser Brief bedeutet
-                                2. Wichtige Fristen oder Deadlines
-                                3. Was ich als nächstes tun muss
-                                $languageInstruction
-                            """.trimIndent()
-                        ),
-                        Content(
-                            type = "image_url",
-                            imageUrl = ImageUrl("data:image/jpeg;base64,$base64Image")
-                        )
-                    )
-                )
-            )
-        )
+        val jsonBody = """
+    {
+        "model": "gpt-4.1-mini",
+        "max_tokens": 1000,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Du bist ein Experte für österreichische Behördenbriefe. Analysiere diesen Brief und gib mir: 1. Eine einfache Erklärung was dieser Brief bedeutet 2. Wichtige Fristen oder Deadlines 3. Was ich als nächstes tun muss $languageInstruction"
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": "data:image/jpeg;base64,$base64Image"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+""".trimIndent()
 
-        val response: OpenAIResponse = client.post("https://api.openai.com/v1/chat/completions") {
+        val response = client.post("https://api.openai.com/v1/chat/completions") {
             contentType(ContentType.Application.Json)
             header("Authorization", "Bearer ${BuildConfig.OPENAI_API_KEY}")
-            setBody(request)
-        }.body()
+            setBody(jsonBody)
+        }
 
-        return response.choices.first().message.content
+        val rawBody = response.bodyAsText()
+        Log.d("AMTSPOST", "OpenAI Response: $rawBody")
+
+        val parsed = Json { ignoreUnknownKeys = true }.decodeFromString<OpenAIResponse>(rawBody)
+        return parsed.choices.first().message.content
     }
 
     private fun bitmapToBase64(bitmap: Bitmap): String {

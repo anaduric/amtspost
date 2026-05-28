@@ -1,6 +1,7 @@
 package com.example.amtspost.ui.scan
 
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.amtspost.data.openai.AnalysisResult
@@ -28,10 +29,13 @@ class ScanViewModel : ViewModel() {
         viewModelScope.launch {
             isLoading.value = true
             try {
+                Log.d("AMTSPOST", "Starte Analyse...")
                 val response = openAIService.analyzeBrief(bitmap, language)
+                Log.d("AMTSPOST", "Antwort: $response")
                 AnalysisResult.result = response
                 result.value = response
             } catch (e: Exception) {
+                Log.e("AMTSPOST", "Fehler: ${e.message}", e)
                 error.value = "Analyse fehlgeschlagen. Bitte versuche es erneut."
             } finally {
                 isLoading.value = false

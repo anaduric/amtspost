@@ -68,7 +68,9 @@ fun ScanScreen(navController: NavController, viewModel: ScanViewModel = viewMode
         uri?.let {
             val bitmap = ImageDecoder.decodeBitmap(
                 ImageDecoder.createSource(context.contentResolver, it)
-            )
+            ) { decoder, _, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }
             viewModel.onImageSelected(bitmap)
         }
     }
