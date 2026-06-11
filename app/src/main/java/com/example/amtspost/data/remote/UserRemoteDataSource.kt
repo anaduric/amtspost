@@ -22,4 +22,16 @@ class UserRemoteDataSource : UserAPI {
             .toObjects(User::class.java)
             .firstOrNull()
     }
+
+    override suspend fun updateLanguage(userId: String, language: String) {
+        db.document(userId).update("language", language).await()
+    }
+
+    override suspend fun getCurrentUser(email: String, password: String): User? {
+        return db.whereEqualTo("email", email)
+            .whereEqualTo("password", password)
+            .get().await()
+            .toObjects(User::class.java)
+            .firstOrNull()
+    }
 }

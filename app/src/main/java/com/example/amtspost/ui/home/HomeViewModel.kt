@@ -11,6 +11,10 @@ class HomeViewModel : ViewModel() {
     val letters = MutableStateFlow<List<Letter>>(emptyList())
 
     init {
+        loadLetters()
+    }
+
+    fun loadLetters() {
         viewModelScope.launch {
             letters.value = Repository.getAllLetters()
         }

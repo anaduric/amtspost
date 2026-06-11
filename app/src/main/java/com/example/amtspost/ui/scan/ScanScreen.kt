@@ -163,7 +163,7 @@ fun ScanScreen(navController: NavController, viewModel: ScanViewModel = viewMode
                     CircularProgressIndicator(color = TextPrimary)
                 } else {
                     BaseButton(text = "Analysieren") {
-                        viewModel.analyzeBrief("DE")
+                        viewModel.analyzeBrief()
                     }
                 }
             }

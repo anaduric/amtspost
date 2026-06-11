@@ -33,4 +33,13 @@ class DetailViewModel : ViewModel() {
             todos.value = Repository.query { analysis.value?.todos?.toList() ?: emptyList() }
         }
     }
+
+    fun deleteLetter(onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            letter.value?.let {
+                Repository.query { it.delete() }
+                onDeleted()
+            }
+        }
+    }
 }

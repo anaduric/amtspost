@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.amtspost.data.openai.AnalysisResult
 import com.example.amtspost.data.openai.OpenAIService
+import com.example.amtspost.data.remote.CurrentSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -24,8 +25,10 @@ class ScanViewModel : ViewModel() {
         error.value = null
     }
 
-    fun analyzeBrief(language: String) {
+    fun analyzeBrief() {
         val bitmap = selectedBitmap.value ?: return
+        val language = CurrentSession.user?.language ?: "DE"
+        Log.d("AMTSPOST", "Sprache: $language")
         viewModelScope.launch {
             isLoading.value = true
             try {

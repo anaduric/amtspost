@@ -24,12 +24,12 @@ fun App() {
         composable<Login> { LoginScreen(navController) }
         composable<Home> { HomeScreen(navController, viewModel()) }
         composable<Scan> { ScanScreen(navController) }
-        composable<Analysis> { AnalysisScreen(navController) }
+        composable<Analysis> { AnalysisScreen(navController, viewModel()) }
         composable<Detail> {
             val args = it.toRoute<Detail>()
             DetailScreen(navController, args.letterId)
         }
-        composable<Settings> { SettingsScreen() }
+        composable<Settings> { SettingsScreen(navController) }
     }
 }
 

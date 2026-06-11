@@ -22,15 +22,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.amtspost.data.Repository
-import com.example.amtspost.data.openai.AnalysisResult
 import com.example.amtspost.ui.Home
 import com.example.amtspost.ui.components.BaseButton
 import com.example.amtspost.ui.theme.BorderLight
@@ -40,14 +40,13 @@ import com.example.amtspost.ui.theme.TextSecond
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AnalysisScreen(navController: NavController) {
-    val scope = rememberCoroutineScope()
+fun AnalysisScreen(navController: NavController, viewModel: AnalysisViewModel) {
+    val saved by viewModel.saved.collectAsState()
+    val error by viewModel.error.collectAsState()
 
-    val rawResult = AnalysisResult.result ?: "Kein Ergebnis gefunden."
-
-    val erklarung = extractSection(rawResult, "1.")
-    val fristen = extractSection(rawResult, "2.")
-    val todos = extractSection(rawResult, "3.")
+    LaunchedEffect(saved) {
+        if (saved) navController.navigate(Home) { popUpTo(Home) { inclusive = true } }
+    }
 
     Scaffold(
         topBar = {
@@ -79,7 +78,7 @@ fun AnalysisScreen(navController: NavController) {
             AnalysisSection(
                 emoji = "📄",
                 title = "Erklärung",
-                content = erklarung
+                content = viewModel.erklarung
             )
 
             Spacer(Modifier.height(16.dp))
@@ -87,7 +86,7 @@ fun AnalysisScreen(navController: NavController) {
             AnalysisSection(
                 emoji = "⚠️",
                 title = "Fristen",
-                content = fristen
+                content = viewModel.fristen
             )
 
             Spacer(Modifier.height(16.dp))
@@ -95,25 +94,13 @@ fun AnalysisScreen(navController: NavController) {
             AnalysisSection(
                 emoji = "✅",
                 title = "To-Dos",
-                content = todos
+                content = viewModel.todos
             )
 
             Spacer(Modifier.height(32.dp))
 
             BaseButton(text = "Brief speichern") {
-                Repository.query {
-                    Repository.saveLetter(
-                        title = "Amtsschreiben vom ${java.time.LocalDate.now()}",
-                        explanation = erklarung,
-                        deadlines = fristen.lines().filter { it.isNotBlank() },
-                        todos = todos.lines().filter { it.isNotBlank() }
-                    )
-                }
-                navController.navigate(Home) {
-                    popUpTo(Home) {
-                        inclusive = true
-                    }
-                }
+                viewModel.saveLetter()
             }
 
             Spacer(Modifier.height(16.dp))
@@ -151,20 +138,4 @@ fun AnalysisSection(emoji: String, title: String, content: String) {
             lineHeight = 22.sp
         )
     }
-}
-
-private fun extractSection(text: String, marker: String): String {
-    val lines = text.lines()
-    val startIndex = lines.indexOfFirst { it.trimStart().startsWith(marker) }
-    if (startIndex == -1) return text
-
-    val result = StringBuilder()
-    for (i in startIndex until lines.size) {
-        val line = lines[i]
-        if (i != startIndex && (line.trimStart().startsWith("1.") ||
-                    line.trimStart().startsWith("2.") ||
-                    line.trimStart().startsWith("3."))) break
-        result.appendLine(line)
-    }
-    return result.toString().trim()
 }

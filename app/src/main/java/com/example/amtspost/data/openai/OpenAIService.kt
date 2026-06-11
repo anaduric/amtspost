@@ -17,6 +17,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 
+@Suppress("JSON_FORMAT_REDUNDANT")
 class OpenAIService {
 
     private val client = HttpClient(Android) {
@@ -29,33 +30,39 @@ class OpenAIService {
         val base64Image = bitmapToBase64(bitmap)
 
         val languageInstruction = when (language) {
-            "EN" -> "Answer in English."
+            "EN" -> "IMPORTANT: You MUST answer entirely in English. Do not use any German words."
+            "SR" -> "VAŽNO: Ceo odgovor MORA biti na srpskom jeziku. Ne koristiti nemački jezik ni u jednoj reči."
             else -> "Antworte auf Deutsch."
         }
 
+        val prompt = "Du bist ein Experte für österreichische Behördenbriefe. Analysiere diesen Brief und antworte NUR in diesem exakten Format ohne Markdown, ohne Sternchen, ohne Bindestriche:\n\nTITEL: [Ein kurzer Titel für den Brief, max 5 Wörter]\n\n1. Erklärung\n[Max 3-4 kurze Sätze in einfacher Sprache]\n\n2. Fristen\n[Jede Frist auf einer eigenen Zeile, Format: Datum - Beschreibung]\n\n3. To-Dos\n[Jede Aufgabe auf einer eigenen Zeile, kurz und konkret]\n\n$languageInstruction"
+        Log.d("AMTSPOST", "Prompt Sprache: $languageInstruction")
+        Log.d("AMTSPOST", "Prompt Ende: ${prompt.takeLast(50)}")
+        val promptJson = Json.encodeToString(prompt)
+
         val jsonBody = """
-    {
-        "model": "gpt-4.1-mini",
-        "max_tokens": 1000,
-        "messages": [
             {
-                "role": "user",
-                "content": [
+                "model": "gpt-4.1-mini",
+                "max_tokens": 1000,
+                "messages": [
                     {
-                        "type": "text",
-                        "text": "Du bist ein Experte für österreichische Behördenbriefe. Analysiere diesen Brief und gib mir: 1. Eine einfache Erklärung was dieser Brief bedeutet 2. Wichtige Fristen oder Deadlines 3. Was ich als nächstes tun muss $languageInstruction"
-                    },
-                    {
-                        "type": "image_url",
-                        "image_url": {
-                            "url": "data:image/jpeg;base64,$base64Image"
-                        }
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": $promptJson
+                            },
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": "data:image/jpeg;base64,$base64Image"
+                                }
+                            }
+                        ]
                     }
                 ]
             }
-        ]
-    }
-""".trimIndent()
+        """.trimIndent()
 
         val response = client.post("https://api.openai.com/v1/chat/completions") {
             contentType(ContentType.Application.Json)

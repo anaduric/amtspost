@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.amtspost.data.Repository
 import com.example.amtspost.ui.theme.BorderLight
 import com.example.amtspost.ui.theme.SubtleGray
 import com.example.amtspost.ui.theme.TextPrimary
@@ -64,6 +64,11 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
                     }
                 },
+                actions = {
+                    IconButton(onClick = { viewModel.deleteLetter { navController.popBackStack() } }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Löschen")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
         },
@@ -90,7 +95,7 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
                 Spacer(Modifier.height(16.dp))
 
                 analysis?.let { a ->
-                    DetailSection(emoji = "📄", title = "Erklärung") {
+                    DetailSection(title = "Erklärung") {
                         Text(a.explanation, fontSize = 14.sp, color = TextSecond, lineHeight = 22.sp)
                     }
                 }
@@ -98,7 +103,7 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
                 Spacer(Modifier.height(16.dp))
 
                 if (deadlines.isNotEmpty()) {
-                    DetailSection(emoji = "⚠️", title = "Fristen") {
+                    DetailSection(title = "Fristen") {
                         deadlines.forEach { deadline ->
                             Text(
                                 "• ${deadline.title}: ${deadline.dueDate}",
@@ -113,13 +118,13 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
                 Spacer(Modifier.height(16.dp))
 
                 if (todos.isNotEmpty()) {
-                    DetailSection(emoji = "✅", title = "To-Dos") {
+                    DetailSection(title = "To-Dos") {
                         todos.forEach { todo ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
                                     checked = todo.isCompleted,
                                     onCheckedChange = { checked ->
-                                        Repository.query { todo.isCompleted = checked }
+                                        viewModel.toggleTodo(todo, checked)
                                     }
                                 )
                                 Text(todo.task, fontSize = 14.sp, color = TextSecond)
@@ -133,7 +138,7 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
 }
 
 @Composable
-fun DetailSection(emoji: String, title: String, content: @Composable () -> Unit) {
+fun DetailSection(title: String, content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -142,7 +147,7 @@ fun DetailSection(emoji: String, title: String, content: @Composable () -> Unit)
             .padding(16.dp)
     ) {
         Text(
-            text = "$emoji $title",
+            text = title,
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = TextPrimary

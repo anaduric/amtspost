@@ -55,7 +55,8 @@ import com.example.amtspost.ui.theme.TextSecond
 enum class AuthMode { LOGIN, REGISTER }
 enum class Language(val label: String, val flag: String) {
     DE("Deutsch", "🇦🇹"),
-    EN("English", "🇬🇧")
+    EN("English", "🇬🇧"),
+    SR("Srpski", "🇷🇸")
 }
 
 @Composable
