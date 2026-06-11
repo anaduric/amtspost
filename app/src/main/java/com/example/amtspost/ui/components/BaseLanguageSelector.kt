@@ -26,9 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.amtspost.ui.login.Language
-import com.example.amtspost.ui.theme.BlueLight
-import com.example.amtspost.ui.theme.BlueMedium
-import com.example.amtspost.ui.theme.SubtleGray
+import com.example.amtspost.ui.theme.SlateLight
+import com.example.amtspost.ui.theme.SlateMedium
+import com.example.amtspost.ui.theme.IceGray
 import com.example.amtspost.ui.theme.TextMuted
 import com.example.amtspost.ui.theme.TextPrimary
 import com.example.amtspost.ui.theme.TextSecond
@@ -47,7 +47,7 @@ fun BaseLanguageSelector(selected: Language, onSelect: (Language) -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(SubtleGray, RoundedCornerShape(16.dp))
+                .background(IceGray, RoundedCornerShape(16.dp))
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -70,8 +70,8 @@ fun BaseLanguageSelector(selected: Language, onSelect: (Language) -> Unit) {
                                     .background(
                                         Brush.horizontalGradient(
                                             listOf(
-                                                BlueMedium,
-                                                BlueLight
+                                                SlateMedium,
+                                                SlateLight
                                             )
                                         )
                                     )

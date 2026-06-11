@@ -25,6 +25,10 @@ class ScanViewModel : ViewModel() {
         error.value = null
     }
 
+    fun clearResult() {
+        result.value = null
+    }
+
     fun analyzeBrief() {
         val bitmap = selectedBitmap.value ?: return
         val language = CurrentSession.user?.language ?: "DE"

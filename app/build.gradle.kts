@@ -97,6 +97,9 @@ dependencies {
     //noinspection UseTomlInstead
     implementation("com.h2database:h2:2.4.240")
 
+    //noinspection UseTomlInstead
+    implementation("androidx.compose.material:material-icons-extended")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -1,6 +1,5 @@
 package com.example.amtspost.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -13,18 +12,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = BlueLight,
-    secondary = BlueMedium,
-    tertiary = Accent,
+    primary = SlateLight,
+    secondary = SlateMedium,
+    tertiary = NavyPrimary,
     background = TextPrimary,
     surface = TextPrimary
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = BlueMedium,
-    secondary = BlueLight,
-    tertiary = Accent,
-    background = PageBg1,
+    primary = SlateMedium,
+    secondary = SlateLight,
+    tertiary = NavyPrimary,
+    background = GradientStart,
     surface = CardBg,
     onPrimary = Color.White,
     onSecondary = Color.White,

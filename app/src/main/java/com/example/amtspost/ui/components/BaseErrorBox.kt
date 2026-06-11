@@ -12,20 +12,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.amtspost.ui.theme.Accent
+import com.example.amtspost.ui.theme.NavyPrimary
 
 @Composable
 fun BaseErrorBox(message: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Accent.copy(alpha = 0.07f), RoundedCornerShape(12.dp))
-            .border(1.dp, Accent.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
+            .background(NavyPrimary.copy(alpha = 0.07f), RoundedCornerShape(12.dp))
+            .border(1.dp, NavyPrimary.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
             message,
-            color = Accent,
+            color = NavyPrimary,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium
         )

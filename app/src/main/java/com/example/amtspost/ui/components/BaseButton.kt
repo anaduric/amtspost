@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.amtspost.ui.theme.BlueLight
-import com.example.amtspost.ui.theme.BlueMedium
+import com.example.amtspost.ui.theme.SlateLight
+import com.example.amtspost.ui.theme.SlateMedium
 import com.example.amtspost.ui.theme.TextPrimary
 
 @Composable
@@ -31,12 +31,12 @@ fun BaseButton(text: String, onClick: () -> Unit) {
                 elevation = 20.dp,
                 shape = CircleShape,
                 spotColor = TextPrimary.copy(alpha = 0.32f),
-                ambientColor = BlueMedium.copy(alpha = 0.12f)
+                ambientColor = SlateMedium.copy(alpha = 0.12f)
             )
             .clip(CircleShape)
             .background(
                 Brush.horizontalGradient(
-                    colors = listOf(BlueMedium, BlueLight),
+                    colors = listOf(SlateMedium, SlateLight),
                     startX = 0f,
                     endX = 900f
                 )

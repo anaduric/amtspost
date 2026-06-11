@@ -8,7 +8,9 @@ import com.example.amtspost.data.local.model.schema.Analyses
 import com.example.amtspost.data.local.model.schema.Deadlines
 import com.example.amtspost.data.local.model.schema.Letters
 import com.example.amtspost.data.local.model.schema.Todos
+import com.example.amtspost.data.remote.CurrentSession
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.number
 import org.jetbrains.exposed.v1.core.DatabaseConfig
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
@@ -66,23 +68,24 @@ class LetterLocalDataSource(filesDir: File) : LetterAPI {
 
     override fun <T> query(statement: () -> T): T = transaction(db) { statement() }
 
-    override fun getAllLetters(): List<Letter> = query {
-        Letter.all().toList()
+    override fun getAllLetters(userId: Int): List<Letter> = query {
+        Letter.all().filter { it.userId == userId }
     }
 
     override fun saveLetter(title: String, explanation: String, deadlines: List<String>, todos: List<String>): Letter = query {
         val letter = Letter.new {
             this.title = title
-            this.userId = 1
+            this.userId = CurrentSession.user?.id?.hashCode() ?: 0
         }
         val analysis = Analysis.new {
             this.explanation = explanation
             this.letter = letter
         }
         deadlines.forEach { d ->
+            val parsedDate = extractDateFromText(d)
             Deadline.new {
                 this.title = d
-                this.dueDate = LocalDateTime(2026, 12, 31, 0, 0)
+                this.dueDate = parsedDate
                 this.analysis = analysis
             }
         }
@@ -102,5 +105,32 @@ class LetterLocalDataSource(filesDir: File) : LetterAPI {
 
     override fun getLetterById(id: Int): Letter? = query {
         Letter.findById(id)
+    }
+
+    private fun extractDateFromText(text: String): LocalDateTime {
+        return try {
+            val datePattern = Regex("\\d{2}\\.\\d{2}\\.\\d{4}")
+            val match = datePattern.find(text)
+            if (match != null) {
+                val parts = match.value.split(".")
+                LocalDateTime(parts[2].toInt(), parts[1].toInt(), parts[0].toInt(), 0, 0)
+            } else {
+                LocalDateTime(2099, 12, 31, 0, 0)
+            }
+        } catch (_: Exception) {
+            LocalDateTime(2099, 12, 31, 0, 0)
+        }
+    }
+
+    override fun getNextDeadline(letterId: Int): String? = query {
+        val letter = Letter.findById(letterId) ?: return@query null
+        val analysis = letter.analysis
+        val nextDeadline = analysis.deadlines
+            .toList()
+            .filter { it.dueDate.year != 2099 }
+            .minByOrNull { it.dueDate }
+        nextDeadline?.let {
+            "${it.dueDate.day}.${it.dueDate.month.number}.${it.dueDate.year}"
+        }
     }
 }

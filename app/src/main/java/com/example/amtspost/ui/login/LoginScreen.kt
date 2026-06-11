@@ -38,16 +38,15 @@ import com.example.amtspost.ui.components.BaseLanguageSelector
 import com.example.amtspost.ui.components.BaseTextButton
 import com.example.amtspost.ui.components.BaseTextField
 import com.example.amtspost.ui.components.BaseTitle
-import com.example.amtspost.ui.theme.Accent
-import com.example.amtspost.ui.theme.AccentLight
-import com.example.amtspost.ui.theme.BlobBlue
-import com.example.amtspost.ui.theme.BlobMint
-import com.example.amtspost.ui.theme.BlobPeach
-import com.example.amtspost.ui.theme.BorderLight
+import com.example.amtspost.ui.theme.NavyPrimary
+import com.example.amtspost.ui.theme.GlowSky
+import com.example.amtspost.ui.theme.GlowSlateMedium
+import com.example.amtspost.ui.theme.GlowSlateLight
+import com.example.amtspost.ui.theme.BorderMuted
 import com.example.amtspost.ui.theme.CardBg
-import com.example.amtspost.ui.theme.PageBg1
-import com.example.amtspost.ui.theme.PageBg2
-import com.example.amtspost.ui.theme.PageBg3
+import com.example.amtspost.ui.theme.GradientStart
+import com.example.amtspost.ui.theme.GradientCenter
+import com.example.amtspost.ui.theme.GradientEnd
 import com.example.amtspost.ui.theme.TextMuted
 import com.example.amtspost.ui.theme.TextPrimary
 import com.example.amtspost.ui.theme.TextSecond
@@ -78,7 +77,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
             .fillMaxSize()
             .background(
                 Brush.linearGradient(
-                    colors = listOf(PageBg1, PageBg2, PageBg3),
+                    colors = listOf(GradientStart, GradientCenter, GradientEnd),
                     start = Offset(0f, 0f),
                     end = Offset(1200f, 2200f)
                 )
@@ -93,7 +92,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(BlobBlue.copy(alpha = 0.55f), CircleShape)
+                    .background(GlowSky.copy(alpha = 0.55f), CircleShape)
             )
         }
         Box(
@@ -106,7 +105,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(BlobPeach.copy(alpha = 0.5f), CircleShape)
+                    .background(GlowSlateLight.copy(alpha = 0.5f), CircleShape)
             )
         }
         Box(
@@ -119,7 +118,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(BlobMint.copy(alpha = 0.45f), CircleShape)
+                    .background(GlowSlateMedium.copy(alpha = 0.45f), CircleShape)
             )
         }
 
@@ -141,15 +140,15 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
                 Spacer(Modifier.width(12.dp))
                 Box(
                     modifier = Modifier
-                        .background(AccentLight, RoundedCornerShape(100.dp))
-                        .border(1.dp, Accent.copy(alpha = 0.3f), RoundedCornerShape(100.dp))
+                        .background(NavyPrimary, RoundedCornerShape(100.dp))
+                        .border(1.dp, NavyPrimary.copy(alpha = 0.3f), RoundedCornerShape(100.dp))
                         .padding(horizontal = 14.dp, vertical = 5.dp)
                 ) {
                     Text(
                         "ÖSTERREICH",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Accent,
+                        color = Color.White,
                         letterSpacing = 2.sp
                     )
                 }
@@ -277,14 +276,14 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
                             Modifier
                                 .weight(1f)
                                 .height(1.dp)
-                                .background(BorderLight)
+                                .background(BorderMuted)
                         )
                         Text("  oder  ", color = TextMuted, fontSize = 12.sp)
                         Box(
                             Modifier
                                 .weight(1f)
                                 .height(1.dp)
-                                .background(BorderLight)
+                                .background(BorderMuted)
                         )
                     }
 
@@ -310,7 +309,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
                 Box(
                     Modifier
                         .size(5.dp)
-                        .background(Accent.copy(alpha = 0.35f), CircleShape)
+                        .background(NavyPrimary.copy(alpha = 0.35f), CircleShape)
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -323,7 +322,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
                 Box(
                     Modifier
                         .size(5.dp)
-                        .background(Accent.copy(alpha = 0.35f), CircleShape)
+                        .background(NavyPrimary.copy(alpha = 0.35f), CircleShape)
                 )
             }
 

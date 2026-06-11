@@ -12,9 +12,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.amtspost.ui.theme.Accent
-import com.example.amtspost.ui.theme.BorderLight
-import com.example.amtspost.ui.theme.SubtleGray
+import com.example.amtspost.ui.theme.NavyPrimary
+import com.example.amtspost.ui.theme.BorderMuted
+import com.example.amtspost.ui.theme.IceGray
 import com.example.amtspost.ui.theme.TextMuted
 import com.example.amtspost.ui.theme.TextPrimary
 
@@ -36,13 +36,13 @@ fun BaseTextField(
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = TextPrimary,
             unfocusedTextColor = TextPrimary,
-            focusedBorderColor = Accent,
-            unfocusedBorderColor = BorderLight,
-            cursorColor = Accent,
-            focusedLabelColor = Accent,
+            focusedBorderColor = NavyPrimary,
+            unfocusedBorderColor = BorderMuted,
+            cursorColor = NavyPrimary,
+            focusedLabelColor = NavyPrimary,
             unfocusedLabelColor = TextMuted,
             focusedContainerColor = Color(0xFFFFFBFA),
-            unfocusedContainerColor = SubtleGray,
+            unfocusedContainerColor = IceGray,
         )
     )
 }

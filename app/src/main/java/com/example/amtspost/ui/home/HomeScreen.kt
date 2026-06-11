@@ -1,29 +1,30 @@
 package com.example.amtspost.ui.home
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -38,14 +39,13 @@ import androidx.navigation.NavController
 import com.example.amtspost.ui.Detail
 import com.example.amtspost.ui.Scan
 import com.example.amtspost.ui.Settings
-import com.example.amtspost.ui.theme.Accent
-import com.example.amtspost.ui.theme.BlobBlue
-import com.example.amtspost.ui.theme.BlobMint
-import com.example.amtspost.ui.theme.BorderLight
+import com.example.amtspost.ui.components.BaseButton
+import com.example.amtspost.ui.theme.BorderMuted
 import com.example.amtspost.ui.theme.CardBg
-import com.example.amtspost.ui.theme.PageBg1
-import com.example.amtspost.ui.theme.PageBg2
-import com.example.amtspost.ui.theme.PageBg3
+import com.example.amtspost.ui.theme.GradientCenter
+import com.example.amtspost.ui.theme.GradientEnd
+import com.example.amtspost.ui.theme.GradientStart
+import com.example.amtspost.ui.theme.NavyPrimary
 import com.example.amtspost.ui.theme.TextMuted
 import com.example.amtspost.ui.theme.TextPrimary
 import com.example.amtspost.ui.theme.TextSecond
@@ -57,6 +57,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(navController: NavController, viewModel: HomeViewModel) {
     val letters by viewModel.letters.collectAsState()
+    val deadlines by viewModel.deadlines.collectAsState()
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
@@ -64,34 +65,17 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(PageBg1, PageBg2, PageBg3),
-                    start = Offset(0f, 0f),
-                    end = Offset(size.width, size.height)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(GradientStart, GradientCenter, GradientEnd),
+                        start = Offset(0f, 0f),
+                        end = Offset(1200f, 2200f)
+                    )
                 )
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(BlobBlue.copy(alpha = 0.45f), Color.Transparent),
-                    center = Offset(0f, 0f),
-                    radius = size.width * 0.8f
-                ),
-                center = Offset(0f, 0f),
-                radius = size.width * 0.8f
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(BlobMint.copy(alpha = 0.35f), Color.Transparent),
-                    center = Offset(size.width, size.height),
-                    radius = size.width * 0.7f
-                ),
-                center = Offset(size.width, size.height),
-                radius = size.width * 0.7f
-            )
-        }
+        )
 
         Column(
             modifier = Modifier
@@ -107,20 +91,10 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel) {
             ) {
                 Text(
                     text = buildAnnotatedString {
-                        withStyle(
-                            style = SpanStyle(
-                                color = TextPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
-                        ) {
+                        withStyle(style = SpanStyle(color = TextPrimary, fontWeight = FontWeight.Bold)) {
                             append("Amts")
                         }
-                        withStyle(
-                            style = SpanStyle(
-                                color = Accent,
-                                fontWeight = FontWeight.Medium
-                            )
-                        ) {
+                        withStyle(style = SpanStyle(color = NavyPrimary, fontWeight = FontWeight.Medium)) {
                             append("post")
                         }
                     },
@@ -128,23 +102,33 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel) {
                     letterSpacing = (-0.5).sp
                 )
 
-                IconButton(
-                    onClick = { navController.navigate(Settings) },
+                Box(
                     modifier = Modifier
-                        .background(CardBg.copy(alpha = 0.7f), CircleShape)
-                        .border(1.dp, BorderLight, CircleShape)
+                        .size(42.dp)
+                        .shadow(8.dp, CircleShape, spotColor = TextPrimary.copy(alpha = 0.1f))
+                        .background(CardBg.copy(alpha = 0.8f), CircleShape)
+                        .border(1.dp, BorderMuted, CircleShape)
+                        .clip(CircleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = ripple(bounded = true, color = TextPrimary.copy(alpha = 0.1f))
+                        ) { navController.navigate(Settings) },
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.Settings,
                         contentDescription = "Einstellungen",
-                        tint = TextSecond
+                        tint = TextSecond,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 100.dp, top = 8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(bottom = 24.dp, top = 8.dp)
             ) {
                 if (letters.isEmpty()) {
                     item {
@@ -157,7 +141,8 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel) {
                             Text(
                                 text = "Keine Briefe vorhanden",
                                 color = TextMuted,
-                                fontSize = 16.sp
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                     }
@@ -168,44 +153,22 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel) {
                                 id = letter.id.value,
                                 titel = letter.title,
                                 rawDatum = letter.date.toString(),
-                                deadline = null
+                                deadline = deadlines[letter.id.value]
                             ),
                             onClick = { navController.navigate(Detail(letter.id.value)) }
                         )
                     }
                 }
             }
-        }
-        
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(bottom = 24.dp, end = 24.dp)
-        ) {
+
             Box(
                 modifier = Modifier
-                    .size(60.dp)
-                    .shadow(
-                        elevation = 20.dp,
-                        shape = CircleShape,
-                        spotColor = Accent.copy(alpha = 0.4f),
-                        ambientColor = Accent.copy(alpha = 0.1f)
-                    )
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(Accent, Color(0xFF2563EB))
-                        ),
-                        shape = CircleShape
-                    )
-                    .clickable { navController.navigate(Scan) },
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 20.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Brief scannen",
-                    tint = Color.White,
-                    modifier = Modifier.size(26.dp)
-                )
+                BaseButton(text = "Brief scannen") {
+                    navController.navigate(Scan)
+                }
             }
         }
     }
@@ -213,20 +176,21 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel) {
 
 @Composable
 fun BriefCard(brief: Brief, onClick: () -> Unit) {
-    val (formattedDate, formattedTime) = formatDateTime(brief.rawDatum)
+    val (formattedDate, _) = formatDateTime(brief.rawDatum)
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 8.dp)
             .shadow(
-                elevation = 32.dp,
-                shape = RoundedCornerShape(24.dp),
-                spotColor = TextPrimary.copy(alpha = 0.06f),
-                ambientColor = Color(0xFF3366FF).copy(alpha = 0.02f)
+                elevation = 40.dp,
+                shape = RoundedCornerShape(28.dp),
+                spotColor = TextPrimary.copy(alpha = 0.08f),
+                ambientColor = Color(0xFF3366FF).copy(alpha = 0.03f)
             )
+            .clip(RoundedCornerShape(28.dp))
             .clickable { onClick() },
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         color = CardBg.copy(alpha = 0.9f)
     ) {
         Row(
@@ -236,13 +200,14 @@ fun BriefCard(brief: Brief, onClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(46.dp)
-                    .background(Accent.copy(alpha = 0.08f), RoundedCornerShape(14.dp)),
+                    .background(NavyPrimary.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                    .border(1.dp, NavyPrimary.copy(alpha = 0.12f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    Icons.AutoMirrored.Filled.List,
+                    Icons.Default.Description,
                     contentDescription = null,
-                    tint = Accent,
+                    tint = NavyPrimary,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -253,7 +218,7 @@ fun BriefCard(brief: Brief, onClick: () -> Unit) {
                 Text(
                     text = brief.titel,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = TextPrimary,
                     letterSpacing = (-0.2).sp
                 )
@@ -273,27 +238,17 @@ fun BriefCard(brief: Brief, onClick: () -> Unit) {
 
                     Box(
                         modifier = Modifier
-                            .background(BorderLight.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+                            .background(BorderMuted.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = formattedTime,
+                            text = brief.deadline?.let { "Frist: $it" } ?: "Keine Frist",
                             fontSize = 11.sp,
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.3.sp
                         )
                     }
-                }
-
-                brief.deadline?.let {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "⚠️ Deadline: $it",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFFEF4444)
-                    )
                 }
             }
         }
@@ -303,9 +258,9 @@ fun BriefCard(brief: Brief, onClick: () -> Unit) {
 fun formatDateTime(rawString: String): Pair<String, String> {
     return try {
         val parsed = LocalDateTime.parse(rawString)
-        val dateFormater = DateTimeFormatter.ofPattern("dd. MMM yyyy", Locale.GERMAN)
+        val dateFormatter = DateTimeFormatter.ofPattern("dd. MMM yyyy", Locale.GERMAN)
         val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.GERMAN)
-        Pair(parsed.format(dateFormater), parsed.format(timeFormatter) + " Uhr")
+        Pair(parsed.format(dateFormatter), parsed.format(timeFormatter) + " Uhr")
     } catch (_: Exception) {
         val cleanString = rawString.substringBefore(".")
         if (cleanString.contains("T")) {

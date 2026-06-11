@@ -34,4 +34,8 @@ class UserRemoteDataSource : UserAPI {
             .toObjects(User::class.java)
             .firstOrNull()
     }
+
+    override suspend fun updatePassword(userId: String, newPassword: String) {
+        db.document(userId).update("password", newPassword).await()
+    }
 }

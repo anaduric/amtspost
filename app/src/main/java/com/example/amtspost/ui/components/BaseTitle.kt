@@ -7,7 +7,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
-import com.example.amtspost.ui.theme.Accent
+import com.example.amtspost.ui.theme.NavyPrimary
 import com.example.amtspost.ui.theme.TextPrimary
 
 @Composable
@@ -24,7 +24,7 @@ fun BaseTitle() {
             ) { append("Amts") }
             withStyle(
                 SpanStyle(
-                    color = Accent,
+                    color = NavyPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 52.sp,
                     letterSpacing = (-2.8).sp
