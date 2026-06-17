@@ -42,4 +42,13 @@ class DetailViewModel : ViewModel() {
             }
         }
     }
+
+    fun updateTitle(newTitle: String) {
+        viewModelScope.launch {
+            letter.value?.let {
+                Repository.updateTitle(it, newTitle)
+                letter.value = Repository.getLetterById(it.id.value)
+            }
+        }
+    }
 }

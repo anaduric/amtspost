@@ -12,6 +12,7 @@ import com.example.amtspost.ui.home.HomeScreen
 import com.example.amtspost.ui.login.LoginScreen
 import com.example.amtspost.ui.scan.ScanScreen
 import com.example.amtspost.ui.settings.SettingsScreen
+import com.example.amtspost.ui.start.StartScreen
 import kotlinx.serialization.Serializable
 
 @Composable
@@ -19,8 +20,9 @@ fun App() {
     val navController = rememberNavController()
     NavHost (
         navController = navController,
-        startDestination = Login
+        startDestination = Start
     ) {
+        composable<Start> { StartScreen(navController) }
         composable<Login> { LoginScreen(navController) }
         composable<Home> { HomeScreen(navController, viewModel()) }
         composable<Scan> { ScanScreen(navController) }
@@ -32,6 +34,9 @@ fun App() {
         composable<Settings> { SettingsScreen(navController) }
     }
 }
+
+@Serializable
+object Start
 
 @Serializable
 object Login

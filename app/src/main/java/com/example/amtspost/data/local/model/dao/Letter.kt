@@ -11,6 +11,5 @@ class Letter(id: EntityID<Int>) : IntEntity(id) {
     var title by Letters.title
     var date by Letters.date
     var userId by Letters.userId
-
     val analysis by Analysis backReferencedOn Analyses.letterId
 }

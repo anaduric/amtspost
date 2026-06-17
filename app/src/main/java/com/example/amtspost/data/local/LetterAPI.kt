@@ -8,6 +8,8 @@ interface LetterAPI {
     fun saveLetter(title: String, explanation: String, deadlines: List<String>, todos: List<String>): Letter
     fun deleteLetter(letter: Letter)
     fun getLetterById(id: Int): Letter?
-
     fun getNextDeadline(letterId: Int): String?
+    fun getOpenTodosCount(userId: Int): Int
+    fun getNearestDeadline(userId: Int): Pair<String, String>?
+    fun updateTitle(letter: Letter, newTitle: String)
 }

@@ -3,29 +3,48 @@ package com.example.amtspost.ui.scan
 import android.graphics.ImageDecoder
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.FormatListNumbered
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -39,8 +58,16 @@ import androidx.navigation.NavController
 import com.example.amtspost.ui.Analysis
 import com.example.amtspost.ui.components.BaseButton
 import com.example.amtspost.ui.components.BaseErrorBox
-import com.example.amtspost.ui.theme.*
-import androidx.compose.material3.ripple
+import com.example.amtspost.ui.components.BaseScreenBackground
+import com.example.amtspost.ui.components.BaseTitleBar
+import com.example.amtspost.ui.components.ChecklistRow
+import com.example.amtspost.ui.components.ExplanationRow
+import com.example.amtspost.ui.theme.BorderMuted
+import com.example.amtspost.ui.theme.CardBg
+import com.example.amtspost.ui.theme.NavyPrimary
+import com.example.amtspost.ui.theme.SlateMedium
+import com.example.amtspost.ui.theme.TextMuted
+import com.example.amtspost.ui.theme.TextPrimary
 
 @Composable
 fun ScanScreen(navController: NavController, viewModel: ScanViewModel = viewModel()) {
@@ -70,57 +97,16 @@ fun ScanScreen(navController: NavController, viewModel: ScanViewModel = viewMode
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(GradientStart, GradientCenter, GradientEnd),
-                    start = Offset(0f, 0f),
-                    end = Offset(1200f, 2200f)
-                )
-            )
-    ) {
+    BaseScreenBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .shadow(8.dp, CircleShape, spotColor = TextPrimary.copy(alpha = 0.1f))
-                        .background(CardBg.copy(alpha = 0.8f), CircleShape)
-                        .border(1.dp, BorderMuted, CircleShape)
-                        .clip(CircleShape)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(bounded = true, color = TextPrimary.copy(alpha = 0.1f))
-                        ) { navController.popBackStack() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Zurück",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(Modifier.width(16.dp))
-                Text(
-                    text = "Brief scannen",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
-                    letterSpacing = (-0.5).sp
-                )
-            }
+            BaseTitleBar(
+                title = "Brief scannen",
+                onBackClick = { navController.popBackStack() }
+            )
 
             Column(
                 modifier = Modifier
@@ -225,8 +211,7 @@ fun ScanScreen(navController: NavController, viewModel: ScanViewModel = viewMode
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .aspectRatio(0.7f)
+                            .aspectRatio(0.707f)
                             .shadow(
                                 elevation = 52.dp,
                                 shape = RoundedCornerShape(28.dp),
@@ -237,7 +222,7 @@ fun ScanScreen(navController: NavController, viewModel: ScanViewModel = viewMode
                         color = CardBg
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
-                            androidx.compose.foundation.Image(
+                            Image(
                                 bitmap = selectedBitmap!!.asImageBitmap(),
                                 contentDescription = "Ausgewähltes Bild",
                                 modifier = Modifier
@@ -269,20 +254,63 @@ fun ScanScreen(navController: NavController, viewModel: ScanViewModel = viewMode
                             }
                         }
                     }
+
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .shadow(
+                                elevation = 32.dp,
+                                shape = RoundedCornerShape(24.dp),
+                                spotColor = TextPrimary.copy(alpha = 0.06f)
+                            ),
+                        shape = RoundedCornerShape(24.dp),
+                        color = CardBg.copy(alpha = 0.9f)
+                    ) {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .background(Color(0xFFE7F8EF), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = Color(0xFF1A8F54),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    text = "Bereit zur Analyse",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = TextPrimary
+                                )
+                            }
+
+                            Spacer(Modifier.height(14.dp))
+
+                            ChecklistRow(text = "Brief vollständig im Bild sichtbar")
+                            Spacer(Modifier.height(8.dp))
+                            ChecklistRow(text = "Text gut lesbar, nicht verschwommen")
+                            Spacer(Modifier.height(8.dp))
+                            ChecklistRow(text = "Ausreichend Licht für klare Erkennung")
+                        }
+                    }
                 }
 
                 error?.let {
                     BaseErrorBox(it)
                 }
-
-                Spacer(Modifier.height(16.dp))
             }
 
             if (selectedBitmap != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 20.dp)
+                        .padding(start = 24.dp, end = 24.dp, bottom = 20.dp)
                 ) {
                     if (isLoading) {
                         Surface(
@@ -317,34 +345,5 @@ fun ScanScreen(navController: NavController, viewModel: ScanViewModel = viewMode
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ExplanationRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .background(TextMuted.copy(alpha = 0.06f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = TextSecond,
-                modifier = Modifier.size(16.dp)
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = text,
-            fontSize = 13.sp,
-            color = TextSecond,
-            lineHeight = 18.sp
-        )
     }
 }

@@ -1,5 +1,5 @@
 package com.example.amtspost.data.openai
 
-object AnalysisResult {
+object OpenAIResult {
     var result: String? = null
 }

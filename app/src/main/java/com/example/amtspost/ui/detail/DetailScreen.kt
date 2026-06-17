@@ -1,37 +1,52 @@
 package com.example.amtspost.ui.detail
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.amtspost.ui.theme.*
+import com.example.amtspost.ui.components.BaseButton
+import com.example.amtspost.ui.components.BaseDetailTitleBar
+import com.example.amtspost.ui.components.BaseDialog
+import com.example.amtspost.ui.components.BaseScreenBackground
+import com.example.amtspost.ui.components.BaseSection
+import com.example.amtspost.ui.components.BaseTextField
+import com.example.amtspost.ui.theme.BorderMuted
+import com.example.amtspost.ui.theme.NavyPrimary
+import com.example.amtspost.ui.theme.TextMuted
+import com.example.amtspost.ui.theme.TextPrimary
+import com.example.amtspost.ui.theme.TextSecond
 
 @Composable
 fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailViewModel = viewModel()) {
@@ -40,107 +55,26 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
     val deadlines by viewModel.deadlines.collectAsState()
     val todos by viewModel.todos.collectAsState()
 
+    var showEditDialog by remember { mutableStateOf(false) }
+    var editedTitle by remember { mutableStateOf("") }
+
     LaunchedEffect(letterId) { viewModel.loadLetter(letterId) }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(GradientStart, GradientCenter, GradientEnd),
-                    start = Offset(0f, 0f),
-                    end = Offset(1200f, 2200f)
-                )
-            )
-    ) {
-        Box(
-            modifier = Modifier
-                .size(360.dp)
-                .offset((-40).dp, (-60).dp)
-                .blur(90.dp)
-        ) {
-            Box(Modifier.fillMaxSize().background(GlowSky.copy(alpha = 0.35f), CircleShape))
-        }
-        Box(
-            modifier = Modifier
-                .size(300.dp)
-                .align(Alignment.BottomEnd)
-                .offset(60.dp, 80.dp)
-                .blur(85.dp)
-        ) {
-            Box(Modifier.fillMaxSize().background(GlowSlateMedium.copy(alpha = 0.4f), CircleShape))
-        }
-
+    BaseScreenBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .shadow(8.dp, CircleShape, spotColor = TextPrimary.copy(alpha = 0.1f))
-                            .background(CardBg.copy(alpha = 0.8f), CircleShape)
-                            .border(1.dp, BorderMuted, CircleShape)
-                            .clip(CircleShape)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = ripple(bounded = true, color = TextPrimary.copy(alpha = 0.1f))
-                            ) { navController.popBackStack() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Zurück",
-                            tint = TextPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-
-                    Spacer(Modifier.width(16.dp))
-
-                    Text(
-                        text = letter?.title ?: "Brief",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
-                        letterSpacing = (-0.5).sp,
-                        maxLines = 1
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .shadow(4.dp, CircleShape, spotColor = TextPrimary.copy(alpha = 0.05f))
-                        .background(NavyLight, CircleShape)
-                        .border(1.dp, BorderMuted, CircleShape)
-                        .clip(CircleShape)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(bounded = true, color = TextPrimary.copy(alpha = 0.1f))
-                        ) { viewModel.deleteLetter { navController.popBackStack() } },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Löschen",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
+            BaseDetailTitleBar(
+                title = letter?.title ?: "Brief",
+                onBackClick = { navController.popBackStack() },
+                onEditClick = {
+                    editedTitle = letter?.title ?: ""
+                    showEditDialog = true
+                },
+                onDeleteClick = { viewModel.deleteLetter { navController.popBackStack() } }
+            )
 
             Column(
                 modifier = Modifier
@@ -160,7 +94,7 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
                 }
 
                 analysis?.let { a ->
-                    DetailSection(
+                    BaseSection(
                         icon = Icons.Default.Description,
                         iconColor = NavyPrimary,
                         title = "Erklärung"
@@ -175,7 +109,7 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
                 }
 
                 if (deadlines.isNotEmpty()) {
-                    DetailSection(
+                    BaseSection(
                         icon = Icons.Default.WarningAmber,
                         iconColor = Color(0xFFE65100),
                         title = "Fristen"
@@ -198,7 +132,7 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
                 }
 
                 if (todos.isNotEmpty()) {
-                    DetailSection(
+                    BaseSection(
                         icon = Icons.Default.TaskAlt,
                         iconColor = Color(0xFF2E7D32),
                         title = "To-Dos"
@@ -234,65 +168,49 @@ fun DetailScreen(navController: NavController, letterId: Int, viewModel: DetailV
                 Spacer(Modifier.height(32.dp))
             }
         }
-    }
-}
 
-@Composable
-fun DetailSection(
-    icon: ImageVector,
-    iconColor: Color,
-    title: String,
-    content: @Composable () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 52.dp,
-                shape = RoundedCornerShape(28.dp),
-                spotColor = TextPrimary.copy(alpha = 0.12f),
-                ambientColor = NavyPrimary.copy(alpha = 0.02f)
-            ),
-        shape = RoundedCornerShape(28.dp),
-        color = CardBg
-    ) {
-        Column(modifier = Modifier.padding(24.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .background(iconColor.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
-                        .border(1.dp, iconColor.copy(alpha = 0.15f), RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-                Spacer(Modifier.width(14.dp))
+        if (showEditDialog) {
+            BaseDialog(onDismissRequest = { showEditDialog = false }) {
                 Text(
-                    text = title,
+                    text = "Titel bearbeiten",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
+                    fontSize = 18.sp,
                     color = TextPrimary
                 )
+
+                Spacer(Modifier.height(20.dp))
+
+                BaseTextField(
+                    value = editedTitle,
+                    onValueChange = { editedTitle = it },
+                    label = "Titel"
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                BaseButton(text = "Speichern") {
+                    if (editedTitle.isNotBlank()) {
+                        viewModel.updateTitle(editedTitle)
+                    }
+                    showEditDialog = false
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showEditDialog = false },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Abbrechen",
+                        color = TextMuted,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp
+                    )
+                }
             }
-
-            Spacer(Modifier.height(18.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(BorderMuted)
-            )
-
-            Spacer(Modifier.height(18.dp))
-
-            content()
         }
     }
 }

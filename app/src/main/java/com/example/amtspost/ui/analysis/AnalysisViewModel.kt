@@ -3,7 +3,7 @@ package com.example.amtspost.ui.analysis
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.amtspost.data.Repository
-import com.example.amtspost.data.openai.AnalysisResult
+import com.example.amtspost.data.openai.OpenAIResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -11,7 +11,7 @@ class AnalysisViewModel : ViewModel() {
     val saved = MutableStateFlow(false)
     val error = MutableStateFlow<String?>(null)
 
-    val rawResult = AnalysisResult.result ?: "Kein Ergebnis gefunden."
+    val rawResult = OpenAIResult.result ?: "Kein Ergebnis gefunden."
     val titel = extractTitel(rawResult)
     val erklarung = extractSection(rawResult, "1.").removeFirstLine()
     val fristen = extractSection(rawResult, "2.").removeFirstLine()
@@ -44,7 +44,8 @@ class AnalysisViewModel : ViewModel() {
             val line = lines[i]
             if (i != startIndex && (line.trimStart().startsWith("1.") ||
                         line.trimStart().startsWith("2.") ||
-                        line.trimStart().startsWith("3."))) break
+                        line.trimStart().startsWith("3."))
+            ) break
             result.appendLine(line)
         }
         return result.toString().trim()

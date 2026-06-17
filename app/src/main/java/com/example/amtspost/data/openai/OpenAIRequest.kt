@@ -5,9 +5,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class OpenAIRequest(
-    @SerialName("model") val model: String = "gpt-4.1-mini",
+    val model: String = "gpt-4.1-mini",
     @SerialName("max_tokens") val maxTokens: Int = 1000,
-    @SerialName("messages") val messages: List<Message>
+    val messages: List<Message>
 )
 
 @Serializable
@@ -26,19 +26,4 @@ data class Content(
 @Serializable
 data class ImageUrl(
     val url: String
-)
-
-@Serializable
-data class OpenAIResponse(
-    val choices: List<Choice>
-)
-
-@Serializable
-data class Choice(
-    val message: ResponseMessage
-)
-
-@Serializable
-data class ResponseMessage(
-    val content: String
 )

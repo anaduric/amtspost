@@ -2,7 +2,6 @@ package com.example.amtspost.data.openai
 
 import android.graphics.Bitmap
 import android.util.Base64
-import android.util.Log
 import com.example.amtspost.BuildConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
@@ -35,9 +34,8 @@ class OpenAIService {
             else -> "Antworte auf Deutsch."
         }
 
-        val prompt = "Du bist ein Experte für österreichische Behördenbriefe. Analysiere diesen Brief und antworte NUR in diesem exakten Format ohne Markdown, ohne Sternchen, ohne Bindestriche:\n\nTITEL: [Ein kurzer Titel für den Brief, max 5 Wörter]\n\n1. Erklärung\n[Max 3-4 kurze Sätze in einfacher Sprache]\n\n2. Fristen\n[Jede Frist auf einer eigenen Zeile, Format: Datum - Beschreibung]\n\n3. To-Dos\n[Jede Aufgabe auf einer eigenen Zeile, kurz und konkret]\n\n$languageInstruction"
-        Log.d("AMTSPOST", "Prompt Sprache: $languageInstruction")
-        Log.d("AMTSPOST", "Prompt Ende: ${prompt.takeLast(50)}")
+        val prompt =
+            "Du bist ein Experte für österreichische Behördenbriefe. Analysiere diesen Brief und antworte NUR in diesem exakten Format ohne Markdown, ohne Sternchen, ohne Bindestriche:\n\nTITEL: [Ein kurzer Titel für den Brief, max 5 Wörter]\n\n1. Erklärung\n[Max 3-4 kurze Sätze in einfacher Sprache]\n\n2. Fristen\n[Jede Frist auf einer eigenen Zeile, Format: Datum - Beschreibung]\n\n3. To-Dos\n[Jede Aufgabe auf einer eigenen Zeile, kurz und konkret]\n\n$languageInstruction"
         val promptJson = Json.encodeToString(prompt)
 
         val jsonBody = """
@@ -70,11 +68,10 @@ class OpenAIService {
             setBody(jsonBody)
         }
 
-        val rawBody = response.bodyAsText()
-        Log.d("AMTSPOST", "OpenAI Response: $rawBody")
+        val responseBody = response.bodyAsText()
 
-        val parsed = Json { ignoreUnknownKeys = true }.decodeFromString<OpenAIResponse>(rawBody)
-        return parsed.choices.first().message.content
+        val openAIResponse = Json { ignoreUnknownKeys = true }.decodeFromString<OpenAIResponse>(responseBody)
+        return openAIResponse.choices.first().message.content
     }
 
     private fun bitmapToBase64(bitmap: Bitmap): String {

@@ -28,40 +28,7 @@ class LetterLocalDataSource(filesDir: File) : LetterAPI {
         ).apply {
             transaction(this) {
                 val tables = arrayOf(Letters, Analyses, Deadlines, Todos)
-
                 SchemaUtils.create(*tables)
-
-                if (Letter.all().empty()) {
-                    val testLetter = Letter.new {
-                        title = "Magistrat der Stadt Wien - MA 67 (Parkometerabgabe)"
-                        userId = 42
-                    }
-
-                    val testAnalysis = Analysis.new {
-                        explanation = "Du hast deine Parkgebühr (Parkpickerl/Parkschein) in Wien nicht rechtzeitig bezahlt. " +
-                                "Die Stadt Wien fordert dich nun auf, die Strafe zu begleichen. Wenn du das tust, " +
-                                "ist die Sache erledigt. Wenn du nicht zahlst, wird ein offizielles Verfahren gegen dich eingeleitet."
-                        letter = testLetter
-                    }
-
-                    Deadline.new {
-                        title = "Zahlungsfrist für die Strafverfügung (Einzahlungsfrist)"
-                        dueDate = LocalDateTime(2026, 6, 15, 12, 0)
-                        analysis = testAnalysis
-                    }
-
-                    Todo.new {
-                        task = "Überweise den Betrag von 36,00 EUR mit der angegebenen IBAN"
-                        isCompleted = false
-                        analysis = testAnalysis
-                    }
-
-                    Todo.new {
-                        task = "Trage den Verwendungszweck (Geschäftszahl) exakt so ein wie im Brief"
-                        isCompleted = false
-                        analysis = testAnalysis
-                    }
-                }
             }
         }
     }
@@ -132,5 +99,28 @@ class LetterLocalDataSource(filesDir: File) : LetterAPI {
         nextDeadline?.let {
             "${it.dueDate.day}.${it.dueDate.month.number}.${it.dueDate.year}"
         }
+    }
+
+    override fun getOpenTodosCount(userId: Int): Int = query {
+        val result = Letter.all()
+            .filter { it.userId == userId }
+            .sumOf { letter -> letter.analysis.todos.count { !it.isCompleted } }
+        android.util.Log.d("AMTSPOST", "OpenTodos für userId=$userId: $result")
+        result
+    }
+
+    override fun getNearestDeadline(userId: Int): Pair<String, String>? = query {
+        Letter.all()
+            .filter { it.userId == userId }
+            .flatMap { letter -> letter.analysis.deadlines.map { letter.title to it } }
+            .filter { it.second.dueDate.year != 2099 }
+            .minByOrNull { it.second.dueDate }
+            ?.let { (title, deadline) ->
+                title to "${deadline.dueDate.day}.${deadline.dueDate.month.number}.${deadline.dueDate.year}"
+            }
+    }
+
+    override fun updateTitle(letter: Letter, newTitle: String) = query {
+        letter.title = newTitle
     }
 }

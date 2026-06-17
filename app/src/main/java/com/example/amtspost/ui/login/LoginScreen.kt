@@ -6,10 +6,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
@@ -17,13 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -31,6 +25,7 @@ import androidx.navigation.NavController
 import com.example.amtspost.R
 import com.example.amtspost.data.remote.User
 import com.example.amtspost.ui.Home
+import com.example.amtspost.ui.components.BaseBadge
 import com.example.amtspost.ui.components.BaseButton
 import com.example.amtspost.ui.components.BaseDivider
 import com.example.amtspost.ui.components.BaseErrorBox
@@ -38,18 +33,14 @@ import com.example.amtspost.ui.components.BaseLanguageSelector
 import com.example.amtspost.ui.components.BaseTextButton
 import com.example.amtspost.ui.components.BaseTextField
 import com.example.amtspost.ui.components.BaseTitle
-import com.example.amtspost.ui.theme.NavyPrimary
-import com.example.amtspost.ui.theme.GlowSky
-import com.example.amtspost.ui.theme.GlowSlateMedium
-import com.example.amtspost.ui.theme.GlowSlateLight
+import com.example.amtspost.ui.components.BaseScreenBackground // Deinen Base-Hintergrund nutzen
+import com.example.amtspost.ui.components.BaseSuccessBox
 import com.example.amtspost.ui.theme.BorderMuted
 import com.example.amtspost.ui.theme.CardBg
-import com.example.amtspost.ui.theme.GradientStart
-import com.example.amtspost.ui.theme.GradientCenter
-import com.example.amtspost.ui.theme.GradientEnd
 import com.example.amtspost.ui.theme.TextMuted
 import com.example.amtspost.ui.theme.TextPrimary
 import com.example.amtspost.ui.theme.TextSecond
+import kotlinx.coroutines.delay
 
 enum class AuthMode { LOGIN, REGISTER }
 enum class Language(val label: String, val flag: String) {
@@ -68,60 +59,19 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
 
     val loginSuccess by viewModel.success.collectAsState()
     val loginError by viewModel.error.collectAsState()
+    val registerSuccess by viewModel.registerSuccess.collectAsState()
 
     LaunchedEffect(loginSuccess) { if (loginSuccess) navController.navigate(Home) }
     LaunchedEffect(loginError) { if (loginError) error = "Falsche Zugangsdaten" }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(GradientStart, GradientCenter, GradientEnd),
-                    start = Offset(0f, 0f),
-                    end = Offset(1200f, 2200f)
-                )
-            )
-    ) {
-        Box(
-            modifier = Modifier
-                .size(380.dp)
-                .offset((-90).dp, (-70).dp)
-                .blur(100.dp)
-        ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(GlowSky.copy(alpha = 0.55f), CircleShape)
-            )
+    LaunchedEffect(registerSuccess) {
+        if (registerSuccess) {
+            authMode = AuthMode.LOGIN
+            delay(2000)
         }
-        Box(
-            modifier = Modifier
-                .size(280.dp)
-                .align(Alignment.TopEnd)
-                .offset(70.dp, 110.dp)
-                .blur(85.dp)
-        ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(GlowSlateLight.copy(alpha = 0.5f), CircleShape)
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(240.dp)
-                .align(Alignment.BottomEnd)
-                .offset(60.dp, 80.dp)
-                .blur(75.dp)
-        ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(GlowSlateMedium.copy(alpha = 0.45f), CircleShape)
-            )
-        }
+    }
 
+    BaseScreenBackground {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -138,20 +88,9 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
             ) {
                 BaseDivider()
                 Spacer(Modifier.width(12.dp))
-                Box(
-                    modifier = Modifier
-                        .background(NavyPrimary, RoundedCornerShape(100.dp))
-                        .border(1.dp, NavyPrimary.copy(alpha = 0.3f), RoundedCornerShape(100.dp))
-                        .padding(horizontal = 14.dp, vertical = 5.dp)
-                ) {
-                    Text(
-                        "ÖSTERREICH",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        letterSpacing = 2.sp
-                    )
-                }
+
+                BaseBadge(text = "ÖSTERREICH")
+
                 Spacer(Modifier.width(12.dp))
                 BaseDivider()
             }
@@ -159,9 +98,9 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
             Spacer(Modifier.height(24.dp))
 
             Image(
-                painter = painterResource(id = R.drawable.amtspost),
+                painter = painterResource(id = R.drawable.ic_login),
                 contentDescription = "Amtspost Logo",
-                modifier = Modifier.size(96.dp)
+                modifier = Modifier.size(140.dp)
             )
 
             Spacer(Modifier.height(22.dp))
@@ -235,6 +174,11 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
                         BaseErrorBox(error!!)
                     }
 
+                    if (registerSuccess) {
+                        Spacer(Modifier.height(20.dp))
+                        BaseSuccessBox(text = "Konto erfolgreich erstellt. Du kannst dich jetzt anmelden.")
+                    }
+
                     Spacer(Modifier.height(28.dp))
 
                     BaseButton(
@@ -306,23 +250,11 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = viewMo
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .background(NavyPrimary.copy(alpha = 0.35f), CircleShape)
-                )
-                Spacer(Modifier.width(8.dp))
                 Text(
-                    "256-bit Ende-zu-Ende verschlüsselt",
+                    "Version 1.0.0",
                     color = TextMuted,
                     fontSize = 12.sp,
                     letterSpacing = 0.2.sp
-                )
-                Spacer(Modifier.width(8.dp))
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .background(NavyPrimary.copy(alpha = 0.35f), CircleShape)
                 )
             }
 

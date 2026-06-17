@@ -1,5 +1,6 @@
 package com.example.amtspost.ui.settings
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,30 +12,32 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.amtspost.R
 import com.example.amtspost.ui.Login
 import com.example.amtspost.ui.components.BaseButton
 import com.example.amtspost.ui.components.BaseErrorBox
 import com.example.amtspost.ui.components.BaseLanguageSelector
 import com.example.amtspost.ui.components.BaseTextField
+import com.example.amtspost.ui.components.BaseScreenBackground
 import com.example.amtspost.ui.login.Language
 import com.example.amtspost.ui.theme.*
+import androidx.compose.material3.ripple
 
 @Composable
 fun SettingsScreen(navController: NavController, viewModel: SettingsViewModel = viewModel()) {
@@ -51,36 +54,7 @@ fun SettingsScreen(navController: NavController, viewModel: SettingsViewModel = 
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(GradientStart, GradientCenter, GradientEnd),
-                    start = Offset(0f, 0f),
-                    end = Offset(1200f, 2200f)
-                )
-            )
-    ) {
-        Box(
-            modifier = Modifier
-                .size(380.dp)
-                .offset((-120).dp, (-100).dp)
-                .blur(100.dp)
-        ) {
-            Box(Modifier.fillMaxSize().background(GlowSky.copy(alpha = 0.4f), CircleShape))
-        }
-
-        Box(
-            modifier = Modifier
-                .size(300.dp)
-                .align(Alignment.BottomEnd)
-                .offset(80.dp, 100.dp)
-                .blur(90.dp)
-        ) {
-            Box(Modifier.fillMaxSize().background(GlowSlateMedium.copy(alpha = 0.4f), CircleShape))
-        }
-
+    BaseScreenBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -112,14 +86,40 @@ fun SettingsScreen(navController: NavController, viewModel: SettingsViewModel = 
                         modifier = Modifier.size(20.dp)
                     )
                 }
+
                 Spacer(Modifier.width(16.dp))
+
                 Text(
                     text = "Einstellungen",
-                    style = MaterialTheme.typography.headlineSmall,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary,
-                    letterSpacing = (-0.5).sp
+                    letterSpacing = (-0.5).sp,
+                    modifier = Modifier.weight(1f)
                 )
+
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .shadow(8.dp, CircleShape, spotColor = TextPrimary.copy(alpha = 0.1f))
+                        .background(CardBg.copy(alpha = 0.8f), CircleShape)
+                        .border(1.dp, BorderMuted, CircleShape)
+                        .clip(CircleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = ripple(bounded = true, color = TextPrimary.copy(alpha = 0.1f))
+                        ) {
+                            viewModel.logout { navController.navigate(Login) { popUpTo(0) } }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                        contentDescription = "Abmelden",
+                        tint = TextPrimary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
 
             Column(
@@ -129,7 +129,15 @@ fun SettingsScreen(navController: NavController, viewModel: SettingsViewModel = 
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
+
+                Image(
+                    painter = painterResource(id = R.drawable.ic_settings),
+                    contentDescription = "Android Illustration",
+                    modifier = Modifier.size(140.dp)
+                )
+
+                Spacer(Modifier.height(28.dp))
 
                 Surface(
                     modifier = Modifier
@@ -163,17 +171,8 @@ fun SettingsScreen(navController: NavController, viewModel: SettingsViewModel = 
                             Spacer(Modifier.width(16.dp))
 
                             Column {
-                                Text(
-                                    text = "App Sprache",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 17.sp,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = "KI-Antworten werden angepasst",
-                                    fontSize = 13.sp,
-                                    color = TextMuted
-                                )
+                                Text("App Sprache", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextPrimary)
+                                Text("KI-Antworten werden angepasst", fontSize = 13.sp, color = TextMuted)
                             }
                         }
 
@@ -249,17 +248,13 @@ fun SettingsScreen(navController: NavController, viewModel: SettingsViewModel = 
                 Spacer(Modifier.height(32.dp))
 
                 Text(
-                    "Version 1.0.4",
+                    "Version 1.0.0",
                     color = TextMuted.copy(alpha = 0.6f),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 )
 
                 Spacer(Modifier.height(40.dp))
-
-                BaseButton(text = "Abmelden") {
-                    viewModel.logout { navController.navigate(Login) { popUpTo(0) } }
-                }
             }
         }
     }

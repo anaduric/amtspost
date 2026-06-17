@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 class HomeViewModel : ViewModel() {
     val letters = MutableStateFlow<List<Letter>>(emptyList())
     val deadlines = MutableStateFlow<Map<Int, String?>>(emptyMap())
+    val openTodosCount = MutableStateFlow(0)
+    val nearestDeadline = MutableStateFlow<Pair<String, String>?>(null)
 
     init {
         loadLetters()
@@ -23,6 +25,8 @@ class HomeViewModel : ViewModel() {
             deadlines.value = letters.value.associate { letter ->
                 letter.id.value to Repository.getNextDeadline(letter.id.value)
             }
+            openTodosCount.value = Repository.getOpenTodosCount(userId)
+            nearestDeadline.value = Repository.getNearestDeadline(userId)
         }
     }
 }
