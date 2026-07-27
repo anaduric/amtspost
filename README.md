@@ -1,8 +1,8 @@
 # Amtspost
 
-Amtspost ist eine Android-App, die Menschen hilft, Behördenbriefe, Bescheide und offizielle Dokumente zu verstehen. Statt sich durch komplizierte Amtssprache zu kämpfen, fotografiert man den Brief, eine KI erklärt den Inhalt in einfacher Sprache, und extrahiert automatisch Fristen sowie To-Dos.
+Amtspost ist eine Android-App, die österreichischen Bürgerinnen und Bürgern hilft, Behördenbriefe, Bescheide und offizielle Dokumente zu verstehen. Statt sich durch komplizierte Amtssprache zu kämpfen, fotografiert man den Brief, eine KI erklärt den Inhalt in einfacher Sprache, und extrahiert automatisch Fristen sowie To-Dos.
 
-Entwickelt im Rahmen der Ausbildung bei CodersBay (Appentwicklung, Wien).
+Entwickelt im Rahmen der Ausbildung bei CODERS.BAY Vienna.
 
 ## Funktionen
 
@@ -13,20 +13,22 @@ Entwickelt im Rahmen der Ausbildung bei CodersBay (Appentwicklung, Wien).
 - Mehrsprachigkeit: Deutsch, Englisch und Serbisch — die KI antwortet in der vom Nutzer gewählten Sprache
 - Lokale Speicherung aller Briefe, Fristen und To-Dos auf dem Gerät
 - Abhaken von To-Dos, Bearbeiten des Brieftitels, Löschen von Briefen
-- Übersicht auf dem Startbildschirm: Offene To-Dos und nächste Frist
+- Übersicht auf dem Startbildschirm: Anzahl gespeicherter Briefe, offene To-Dos und nächste Frist
 - Einstellungen: Sprache ändern, Passwort ändern, Abmelden
 
 ## Technologien
 
-| Bereich                 | Technologie                       |
-|-------------------------|-----------------------------------|
-| UI                      | Jetpack Compose                   |
-| Architektur             | MVVM (ViewModel + StateFlow)      |
-| Navigation              | Navigation Compose                |
-| Lokale Datenspeicherung | Exposed (H2-Datenbank)            |
-| Remote-Datenspeicherung | Firebase Firestore                |
-| Netzwerk-Client         | Ktor                              |
-| KI-Integration          | OpenAI API (GPT-4.1 mini, Vision) |
+| Bereich                 | Technologie                            |
+|-------------------------|----------------------------------------|
+| UI                      | Jetpack Compose                        |
+| Architektur             | MVVM (ViewModel + StateFlow)           |
+| Navigation              | Navigation Compose (typsichere Routen) |
+| Lokale Datenspeicherung | Exposed (H2-Datenbank)                 |
+| Remote-Datenspeicherung | Firebase Firestore                     |
+| Netzwerk-Client         | Ktor                                   |
+| KI-Integration          | OpenAI API (GPT-4.1 mini, Vision)      |
+
+Bewusst **nicht** verwendet: Unity, Retrofit, Room, Dagger/Hilt.
 
 ## Architektur
 
@@ -97,6 +99,6 @@ Beim Scannen wird das Foto als Base64-codiertes Bild zusammen mit einem struktur
 
 ## Bekannte Einschränkungen
 
-- Passwörter werden zur Vereinfachung direkt in Firestore abgeglichen statt über Firebase Authentication
-- Das Datenbankschema wird beim ersten Start einmalig angelegt; spätere Schemaänderungen erfordern aktuell das Löschen der lokalen Datenbankdatei
+- Passwörter werden zur Vereinfachung direkt in Firestore abgeglichen statt über Firebase Authentication — für ein Schulprojekt ausreichend, für den Produktivbetrieb nicht geeignet
+- Das Datenbankschema wird beim ersten Start einmalig angelegt; spätere Schemaänderungen erfordern aktuell das Löschen der lokalen Datenbankdatei (in Produktion würde man ein Migrations-Tool wie Flyway einsetzen)
 - Fristen werden per Regex aus dem KI-Text extrahiert; ist kein erkennbares Datum vorhanden, wird die Frist ohne Datum angezeigt

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "34619155607",
+    "project_id": "amtspost-codersbay",
+    "storage_bucket": "amtspost-codersbay.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:34619155607:android:3354220c16ccc39c0275d2",
+        "android_client_info": {
+          "package_name": "com.example.amtspost"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPFf6YVjwqA7u5ZTtbVV5P_fTgml19fyI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

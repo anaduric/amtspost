@@ -166,3 +166,4 @@ obj/
 .idea/mongoSettings.xml
 
 !/gradle/wrapper/gradle-wrapper.jar
+.DS_Store
