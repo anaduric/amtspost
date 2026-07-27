@@ -17,7 +17,9 @@ import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 
 @Suppress("JSON_FORMAT_REDUNDANT")
-class OpenAIService {
+class
+
+OpenAIService {
 
     private val client = HttpClient(Android) {
         install(ContentNegotiation) {
